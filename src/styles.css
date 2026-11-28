@@ -1,0 +1,347 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #efece3;
+  --surface: #f7f4ec;
+  --card: #fffcf6;
+  --raised: #e7e2d4;
+  --fg: #1c2118;
+  --muted: #5e6758;
+  --faint: #8b937f;
+  --line: #e0d9c8;
+  --accent: #1d6b45;
+  --accent-fg: #f3faf6;
+  --grid: #d9d1c0;
+  --shadow: 0 12px 28px rgb(48 42 28 / 0.08);
+  --follow: #8d907f;
+  --fork: #1d6b45;
+}
+
+[data-theme="ink"] {
+  color-scheme: dark;
+  --bg: #121510;
+  --surface: #1b2018;
+  --card: #23291f;
+  --raised: #2c3327;
+  --fg: #e7ecdf;
+  --muted: #a3ad98;
+  --faint: #7e8874;
+  --line: #343b2e;
+  --accent: #c6e36a;
+  --accent-fg: #17200c;
+  --grid: #2a3126;
+  --shadow: 0 14px 32px rgb(0 0 0 / 0.28);
+  --follow: #8b947f;
+  --fork: #c6e36a;
+}
+
+[data-theme="mist"] {
+  color-scheme: light;
+  --bg: #e6eeea;
+  --surface: #f3f7f4;
+  --card: #fbfffb;
+  --raised: #dce6e0;
+  --fg: #1a2420;
+  --muted: #5c6b64;
+  --faint: #86a097;
+  --line: #d3e0d8;
+  --accent: #1f6a5c;
+  --accent-fg: #f3fffc;
+  --grid: #c9d8d0;
+  --shadow: 0 12px 28px rgb(28 48 40 / 0.08);
+  --follow: #7f9088;
+  --fork: #1f6a5c;
+}
+
+@theme inline {
+  --font-sans: "Noto Sans SC", "WenQuanYi Zen Hei", "PingFang SC", sans-serif;
+  --font-mono: "IBM Plex Mono", "WenQuanYi Zen Hei Mono", ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-follow: var(--follow);
+  --color-fork: var(--fork);
+  --radius-card: 0.75rem;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+}
+
+.shell {
+  display: flex;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.sidebar {
+  display: flex;
+  width: 17.5rem;
+  flex: none;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+
+.panel {
+  display: flex;
+  width: 23rem;
+  flex: none;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.scrim {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .sidebar,
+  .panel {
+    position: fixed;
+    z-index: 40;
+    width: min(22rem, 92vw);
+    box-shadow: var(--shadow);
+  }
+
+  .sidebar {
+    inset: 0 auto 0 0;
+    transform: translateX(-105%);
+    transition: transform 180ms ease;
+  }
+
+  .shell[data-sidebar="open"] .sidebar {
+    transform: none;
+  }
+
+  .panel {
+    z-index: 35;
+    inset: auto 0 0 0;
+    width: 100%;
+    height: min(72dvh, 38rem);
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 1rem 1rem 0 0;
+  }
+
+  .shell[data-sidebar="open"] .scrim,
+  .shell[data-panel="open"] .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgb(20 24 16 / 0.28);
+    border: 0;
+  }
+
+  .shell[data-panel="open"] .dock {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .panel,
+  .card {
+    transition: none !important;
+  }
+}
+
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, var(--grid) 1.1px, transparent 1.2px);
+  cursor: grab;
+}
+
+.viewport.is-panning {
+  cursor: grabbing;
+}
+
+.world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.card {
+  position: absolute;
+  display: flex;
+  width: 18rem;
+  height: 10rem;
+  flex-direction: column;
+  gap: 0.35rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  padding: 0.75rem 0.8rem 0.65rem;
+  text-align: left;
+}
+
+.card.is-selected {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--shadow);
+}
+
+.card.is-dim {
+  opacity: 0.55;
+}
+
+.handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+.tool-pan .card {
+  pointer-events: none;
+}
+
+.viewport:active {
+  cursor: grabbing;
+}
+
+.btn-primary,
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  border-radius: 0.7rem;
+  padding: 0 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.btn-ghost {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+}
+
+.btn-ghost:hover,
+.btn-primary:hover {
+  filter: brightness(1.05);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: end center;
+  padding: 0.75rem;
+  background: rgb(20 24 16 / 0.38);
+}
+
+@media (min-width: 800px) {
+  .overlay {
+    place-items: center;
+  }
+}
+
+.sheet {
+  width: min(36rem, 100%);
+  max-height: min(86dvh, 44rem);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.toast {
+  position: fixed;
+  z-index: 60;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  padding: 0.55rem 0.9rem;
+  font-size: 0.8125rem;
+}
+
+.legend {
+  pointer-events: none;
+}
+
+@media (max-width: 800px) {
+  .legend {
+    display: none;
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "id": "chamber-synapse",
+  "name": "Chamber Synapse",
+  "host": "openchamber",
+  "kind": "canvas",
+  "storageKey": "chamber-synapse-v1"
+}
