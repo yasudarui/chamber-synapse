@@ -1,9 +1,24 @@
 {
   "name": "chamber-synapse",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "type": "module",
-  "description": "OpenCode Desktop side panel: a session map for OpenChamber.",
+  "description": "OpenChamber session map. Also an OpenCode Desktop side panel.",
+  "openchamber": {
+    "apiVersion": 1,
+    "engines": { "openchamber": ">=2.8.0" },
+    "id": "chamber-synapse",
+    "name": "Synapse",
+    "icon": "git-branch",
+    "contributes": {
+      "panel": { "entry": "panel/index.html" },
+      "page": { "entry": "panel/index.html", "title": "Synapse" },
+      "capabilities": ["sessions", "prompt"],
+      "actions": [
+        { "id": "open-map", "label": "在地图上打开", "where": "session", "payload": ["messages"] }
+      ]
+    }
+  },
   "exports": {
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
@@ -13,7 +28,8 @@
   ],
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 4173",
-    "build": "vite build --config vite.gui.config.ts",
+    "build": "vite build --config vite.gui.config.ts && npm run build:panel",
+    "build:panel": "esbuild panel/main.ts --bundle --format=iife --platform=browser --outfile=panel/main.js",
     "preview": "vite preview --host 0.0.0.0 --port 4173"
   },
   "dependencies": {
@@ -25,7 +41,9 @@
     "tailwind-merge": "^3.5.0"
   },
   "devDependencies": {
+    "@openchamber/sdk": "2.8.1",
     "@tailwindcss/vite": "^4.3.0",
+    "esbuild": "^0.25.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",

@@ -1,34 +1,24 @@
 # chamber-synapse
 
-OpenCode Desktop 的会话地图侧栏。装上之后，会话旁边多一个 **Synapse** 页，可以平移、缩放、拖卡片、追问（实线）和开分支（虚线）。
+OpenChamber 里的会话地图。卡片是这个项目里真实的会话，线是 OpenChamber 记下的 `parentId`。点卡片打开那条会话，下面的追问发进当前会话。
 
-这是 OpenCode 的 GUI 插件（`./gui-experimental`），不是独立网页。OpenChamber 桌面如果加载同一份 OpenCode 插件，也会带上这个面板。
+会话菜单里的 **在地图上打开** 会把那条会话的消息画成回合。OpenChamber 不提供「从扩展里新开一条分叉」，所以这里没有虚线分支。
 
 ## 安装
 
-```bash
-opencode plugin add github:yasudarui/chamber-synapse
+OpenChamber → **设置 → 扩展**，填仓库地址：
+
+```text
+https://github.com/yasudarui/chamber-synapse
 ```
 
-然后重启 OpenCode Desktop。打开一个会话，侧栏里点 Synapse。
-
-本地目录也可以写进 `~/.config/opencode/opencode.json`：
-
-```json
-{
-  "plugins": ["github:yasudarui/chamber-synapse"]
-}
-```
-
-## 它存什么
-
-卡片位置和你写下的结论在这台机器的 `localStorage`（键 `chamber-synapse-v1`）。它不改 OpenCode 的会话正文。
+批准 **会话** 和 **发送消息**。右侧栏出现 Synapse，会话列表上方的页面菜单里也能全屏打开。需要 OpenChamber 2.8 或更新。
 
 ## 开发
 
 ```bash
 npm install
-npm run build
+npm run build:panel
 ```
 
-`npm run build` 用 `@opencode/plugin/gui` 打出 `dist/gui-experimental.cjs`。这个文件要在仓库里，`opencode plugin add` 才会加载。
+`panel/main.js` 要提交。OpenChamber 不会在安装时编译 TypeScript。
